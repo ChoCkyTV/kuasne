@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Início da Live</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Oswald:wght@300;400;500;600&display=swap');
+
+  :root{
+    --black: #050505;
+    --charcoal: #121110;
+    --gold: #d4af37;
+    --gold-bright: #ffe27a;
+    --gold-dim: #8a6d1f;
+    --white: #f3ede0;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    width:100%; height:100%;
+    background: var(--black);
+    overflow:hidden;
+    font-family:'Oswald', sans-serif;
+  }
+
+  .stage{
+    position:relative;
+    width:100vw; height:100vh;
+    display:flex; align-items:center; justify-content:center;
+    background:
+      radial-gradient(ellipse at 50% 30%, rgba(212,175,55,0.10), transparent 60%),
+      radial-gradient(circle at 50% 50%, #141311 0%, #060605 70%, #000000 100%);
+  }
+
+  /* varredura de luz estilo holofote de estádio */
+  .sweep{
+    position:absolute; top:0; left:0; width:100%; height:100%;
+    overflow:hidden; pointer-events:none;
+  }
+  .sweep::before, .sweep::after{
+    content:'';
+    position:absolute;
+    top:-50%; left:50%;
+    width:140vmax; height:140vmax;
+    background: conic-gradient(from 0deg,
+      transparent 0deg,
+      rgba(212,175,55,0.05) 8deg,
+      transparent 20deg,
+      transparent 360deg);
+    transform-origin: center center;
+    animation: rotateLight 14s linear infinite;
+  }
+  .sweep::after{
+    animation-duration: 22s;
+    animation-direction: reverse;
+    opacity:0.6;
+  }
+  @keyframes rotateLight{
+    from{ transform: translate(-50%,-30%) rotate(0deg); }
+    to{ transform: translate(-50%,-30%) rotate(360deg); }
+  }
+
+  /* poeira / partículas douradas */
+  .particles span{
+    position:absolute;
+    width:3px; height:3px;
+    background: var(--gold-bright);
+    border-radius:50%;
+    opacity:0;
+    box-shadow: 0 0 6px 1px var(--gold-bright);
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(0) translateX(0); opacity:0; }
+    10%{ opacity:0.8; }
+    90%{ opacity:0.4; }
+    100%{ transform: translateY(-100vh) translateX(20px); opacity:0; }
+  }
+
+  .content{
+    position:relative;
+    z-index:5;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:38px;
+    animation: contentIn 1.2s cubic-bezier(.2,.8,.2,1) both;
+  }
+
+  @keyframes contentIn{
+    from{ opacity:0; transform: translateY(30px) scale(.96); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  .eyebrow{
+    font-family:'Oswald', sans-serif;
+    font-weight:500;
+    letter-spacing:0.55em;
+    font-size:15px;
+    color: var(--gold);
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .eyebrow::before, .eyebrow::after{
+    content:'';
+    width:46px; height:1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .title{
+    font-family:'Rajdhani', sans-serif;
+    font-weight:700;
+    font-size:clamp(34px, 4.2vw, 60px);
+    letter-spacing:0.06em;
+    color: var(--white);
+    text-transform:uppercase;
+    text-shadow: 0 0 18px rgba(212,175,55,0.25);
+  }
+  .title em{
+    font-style:normal;
+    color: var(--gold-bright);
+    text-shadow: 0 0 22px rgba(255,226,122,0.55), 0 0 46px rgba(212,175,55,0.35);
+  }
+
+  /* ANEL DE PROGRESSO + TEMPO */
+  .ring-wrap{
+    position:relative;
+    width:340px; height:340px;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  svg.ring{
+    position:absolute; top:0; left:0;
+    width:100%; height:100%;
+    transform: rotate(-90deg);
+  }
+  .ring-bg{
+    fill:none;
+    stroke: rgba(212,175,55,0.12);
+    stroke-width:6;
+  }
+  .ring-fg{
+    fill:none;
+    stroke: url(#goldGrad);
+    stroke-width:6;
+    stroke-linecap:round;
+    filter: drop-shadow(0 0 8px rgba(255,215,0,0.65));
+    transition: stroke-dashoffset 1s linear;
+  }
+
+  .ring-core{
+    position:relative;
+    width:270px; height:270px;
+    border-radius:50%;
+    background: radial-gradient(circle at 50% 40%, #1a1712 0%, #0a0908 70%, #000 100%);
+    border: 1px solid rgba(212,175,55,0.35);
+    box-shadow:
+      inset 0 0 30px rgba(0,0,0,0.8),
+      0 0 40px rgba(212,175,55,0.12);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:6px;
+  }
+
+  .clock{
+    font-family:'Rajdhani', sans-serif;
+    font-weight:700;
+    font-size:74px;
+    letter-spacing:0.04em;
+    color: var(--white);
+    line-height:1;
+    text-shadow: 0 0 20px rgba(255,215,0,0.35);
+    font-variant-numeric: tabular-nums;
+  }
+  .clock .sep{
+    animation: blink 1s steps(1) infinite;
+    color: var(--gold);
+  }
+  @keyframes blink{ 50%{ opacity:0.15; } }
+
+  .clock-label{
+    font-family:'Oswald', sans-serif;
+    font-size:12px;
+    letter-spacing:0.35em;
+    color: var(--gold-dim);
+    text-transform:uppercase;
+  }
+
+  .pulse-dot{
+    position:absolute;
+    bottom:26px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .pulse-dot i{
+    width:8px; height:8px; border-radius:50%;
+    background: var(--gold-bright);
+    box-shadow:0 0 10px 2px var(--gold-bright);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ transform:scale(1); opacity:1; }
+    50%{ transform:scale(1.5); opacity:0.4; }
+  }
+  .pulse-dot span{
+    font-family:'Oswald', sans-serif;
+    font-size:12px;
+    letter-spacing:0.3em;
+    color: var(--gold);
+    text-transform:uppercase;
+  }
+
+  .footer-text{
+    font-family:'Oswald', sans-serif;
+    font-weight:300;
+    font-size:14px;
+    letter-spacing:0.12em;
+    color: rgba(243,237,224,0.55);
+    text-align:center;
+  }
+
+  .footer-text b{
+    color: var(--gold-bright);
+    font-weight:500;
+  }
+
+  /* estado FINAL quando chega a zero */
+  .stage.live .ring-fg{ stroke-dashoffset:0 !important; }
+  .stage.live .clock{ color: var(--gold-bright); }
+  .live-badge{
+    display:none;
+    font-family:'Rajdhani', sans-serif;
+    font-weight:700;
+    font-size:20px;
+    letter-spacing:0.25em;
+    color:#050505;
+    background: linear-gradient(120deg, var(--gold-dim), var(--gold-bright), var(--gold-dim));
+    background-size:200% 100%;
+    padding:10px 28px;
+    border-radius:30px;
+    animation: shine 2.5s linear infinite;
+  }
+  .stage.live .live-badge{ display:inline-block; }
+  .stage.live .pre-live-only{ display:none; }
+  @keyframes shine{
+    0%{ background-position:0% 50%; }
+    100%{ background-position:200% 50%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <div class="sweep"></div>
+  <div class="particles" id="particles"></div>
+
+  <div class="content">
+    <div class="eyebrow pre-live-only">Transmissão ao vivo</div>
+
+    <div class="title pre-live-only">A LIVE COMEÇA EM <em id="titleAccent"></em></div>
+    <div class="title" id="liveTitle" style="display:none;">ESTAMOS <em>AO VIVO</em></div>
+
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 340 340">
+        <defs>
+          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8a6d1f"/>
+            <stop offset="50%" stop-color="#ffe27a"/>
+            <stop offset="100%" stop-color="#d4af37"/>
+          </linearGradient>
+        </defs>
+        <circle class="ring-bg" cx="170" cy="170" r="160"></circle>
+        <circle class="ring-fg" id="ringFg" cx="170" cy="170" r="160"></circle>
+      </svg>
+
+      <div class="ring-core">
+        <div class="clock" id="clock">10<span class="sep">:</span>00</div>
+        <div class="clock-label pre-live-only">minutos restantes</div>
+        <div class="pulse-dot">
+          <i></i><span id="statusLabel">preparando</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="live-badge">● NO AR AGORA</div>
+  </div>
+</div>
+
+<script>
+  const TOTAL_SECONDS = 10 * 60; // 10 minutos
+  const RADIUS = 160;
+  const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+  const ringFg = document.getElementById('ringFg');
+  const clockEl = document.getElementById('clock');
+  const stage = document.getElementById('stage');
+  const statusLabel = document.getElementById('statusLabel');
+  const liveTitle = document.getElementById('liveTitle');
+
+  ringFg.style.strokeDasharray = CIRCUMFERENCE;
+  ringFg.style.strokeDashoffset = 0;
+
+  let remaining = TOTAL_SECONDS;
+
+  function formatTime(s){
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return {
+      m: String(m).padStart(2,'0'),
+      s: String(sec).padStart(2,'0')
+    };
+  }
+
+  function render(){
+    const { m, s } = formatTime(remaining);
+    clockEl.innerHTML = `${m}<span class="sep">:</span>${s}`;
+
+    const progress = remaining / TOTAL_SECONDS;
+    const offset = CIRCUMFERENCE * (1 - progress);
+    ringFg.style.strokeDashoffset = offset;
+
+    if(remaining <= 30 && remaining > 0){
+      statusLabel.textContent = 'quase lá';
+    } else if(remaining > 0){
+      statusLabel.textContent = 'preparando';
+    }
+  }
+
+  function tick(){
+    if(remaining > 0){
+      remaining--;
+      render();
+    } else {
+      clearInterval(timer);
+      stage.classList.add('live');
+      liveTitle.style.display = 'block';
+      statusLabel.textContent = 'ao vivo';
+    }
+  }
+
+  render();
+  const timer = setInterval(tick, 1000);
+
+  // particulas douradas subindo
+  const particlesWrap = document.getElementById('particles');
+  const PARTICLE_COUNT = 26;
+  for(let i=0; i<PARTICLE_COUNT; i++){
+    const p = document.createElement('span');
+    const left = Math.random()*100;
+    const delay = Math.random()*12;
+    const duration = 8 + Math.random()*8;
+    const size = 2 + Math.random()*3;
+    p.style.left = left + 'vw';
+    p.style.bottom = '-10px';
+    p.style.width = size + 'px';
+    p.style.height = size + 'px';
+    p.style.animationDelay = delay + 's';
+    p.style.animationDuration = duration + 's';
+    particlesWrap.appendChild(p);
+  }
+</script>
+
+</body>
+</html>
