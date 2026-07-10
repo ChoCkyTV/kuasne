@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Kick Viewer Counter</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Fira Sans', sans-serif;
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+@keyframes neonFlicker {
+  0% { opacity: 1; }
+  100% { opacity: 0.85; }
+}
+
+.container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 32px;
+    width: auto;
+    padding: 4px;
+    min-width: 100px;
+    background: rgba(0, 0, 0, 0.9);
+    border-radius: 16px;
+}
+
+.block {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+}
+
+.counter {
+    display: flex;
+    overflow: hidden;
+    height: 42px;
+}
+
+.digit {
+    width: 18px;
+    height: 42px;
+    overflow: hidden;
+}
+
+.digit-inner {
+    transition: transform 0.8s cubic-bezier(0.45, 0.05, 0.55, 0.95);
+}
+
+.digit-inner div {
+    height: 42px;
+    line-height: 42px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 32px;
+}
+
+.kick .digit-inner div {
+    color: #f2ff00;
+    text-shadow: 0 0 4px #000000;
+    animation: neonFlicker 1.8s infinite alternate;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="block kick">
+        <svg class="icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" fill-rule="evenodd" clip-rule="evenodd" stroke-linejoin="round" stroke-miterlimit="2"><path d="M37 .036h164.448v113.621h54.71v-56.82h54.731V.036h164.448v170.777h-54.73v56.82h-54.711v56.8h54.71v56.82h54.73V512.03H310.89v-56.82h-54.73v-56.8h-54.711v113.62H37V.036z" fill="#53fc18"/></svg>
+        <div id="kick" class="counter"></div>
+    </div>
+</div>
+
+<script>
+const KICK_CHANNEL = "matheuskuasne";
+
+function createDigits(container, number) {
+    container.innerHTML = "";
+    const str = number.toString();
+
+    for (let i = 0; i < str.length; i++) {
+        const digit = document.createElement("div");
+        digit.className = "digit";
+
+        const inner = document.createElement("div");
+        inner.className = "digit-inner";
+
+        for (let j = 0; j < 10; j++) {
+            const d = document.createElement("div");
+            d.innerText = j;
+            inner.appendChild(d);
+        }
+
+        digit.appendChild(inner);
+        container.appendChild(digit);
+    }
+}
+
+function animateNumber(container, number) {
+    const str = number.toString();
+
+    if (container.children.length !== str.length) {
+        createDigits(container, number);
+    }
+
+    setTimeout(() => {
+        [...container.children].forEach((digitEl, index) => {
+            const num = parseInt(str[index]);
+            const inner = digitEl.querySelector(".digit-inner");
+
+            if (inner) {
+                inner.style.transform = `translateY(-${num * 42}px)`;
+            }
+        });
+    }, 50);
+}
+
+async function getKickViews() {
+    try {
+        const res = await fetch(`https://kick.com/api/v2/channels/${KICK_CHANNEL}`);
+        const data = await res.json();
+        return data.livestream ? data.livestream.viewer_count : 0;
+    } catch (error) {
+        console.error(error);
+        return 0;
+    }
+}
+
+async function updateViews() {
+    const kick = await getKickViews();
+    animateNumber(document.getElementById("kick"), kick);
+}
+
+setInterval(updateViews, 10000);
+updateViews();
+</script>
+
+</body>
+</html>
